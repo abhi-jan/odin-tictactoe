@@ -1,0 +1,43 @@
+body{
+    margin: 0px;
+    padding: 0px;
+    background-color: aqua;
+}
+header{
+    text-align: center;
+    background-color: bisque;
+    margin-top: -20px;
+    padding: 20px;
+    width: 100%
+}
+#container{
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 50px;
+  padding-left: 20px;
+  padding-right: 20px;
+}
+#tictac{
+    display: grid;
+    grid-template-columns: repeat(3, minmax(150px, 1fr));
+    grid-template-rows: repeat(3, minmax(150px, 1fr));
+    padding-top: 30px;
+    
+}
+.cell{
+    border: 3px solid black;
+    height: (250/3)px;
+    width: (250/3)px;
+    background-color: white;
+
+}
+
+#player1,
+#player2 {
+    padding: 1rem 1.5rem;
+    text-align: center;
+    background-color: grey;
+    border: 3px solid black;
+}
+
