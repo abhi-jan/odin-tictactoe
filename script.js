@@ -23,57 +23,63 @@ return { player1, player2 }
 const gameFlow = (function (){
 
 function gameFlow() {
-    let i = 1
-    let j = 0
-    let hasWinner = false
+    let currentPlayer = 1
+    let counter = 0
+    const cells = document.querySelectorAll("#tictac .cell")
 
-    while(i <= 9){
-    if(j == 0){
-        let choice = prompt(`Current board: ${JSON.stringify(gameBoard.tiles)}\nEnter a number between 1 and 9`)
-        let parsedChoice = Number.parseInt(choice, 10)
-        while (choice === null || Number.isNaN(parsedChoice) || parsedChoice < 1 || parsedChoice > 9 || gameBoard.tiles[parsedChoice - 1] !== 0){
-            choice = prompt(`Current board: ${JSON.stringify(gameBoard.tiles)}\nInvalid choice. Enter an unoccupied number between 1 and 9`)
-            parsedChoice = Number.parseInt(choice, 10)
-        }   
-         choice = parsedChoice
-         gameBoard.tiles[choice - 1] = 1
-         players.player1.push(choice - 1)
-        j =1
+    cells.forEach((cell, index) => {
+        cell.onclick = () => {
+            if (counter === 9 || gameBoard.tiles[index] !== 0) return
 
-    }
-    else{
-        let choice = prompt(`Current board: ${JSON.stringify(gameBoard.tiles)}\nEnter a number between 1 and 9`)
-        let parsedChoice = Number.parseInt(choice, 10)
-        while (choice === null || Number.isNaN(parsedChoice) || parsedChoice < 1 || parsedChoice > 9 || gameBoard.tiles[parsedChoice - 1] !== 0) {
-            choice = prompt(`Current board: ${JSON.stringify(gameBoard.tiles)}\nInvalid choice. Enter an unoccupied number between 1 and 9`)
-            parsedChoice = Number.parseInt(choice, 10)
+            if (currentPlayer === 1) {
+                gameBoard.tiles[index] = 1
+                players.player1.push(index)
+                displayController.xoxo(index, "x")
+            } else {
+                gameBoard.tiles[index] = 2
+                players.player2.push(index)
+                displayController.xoxo(index, "o")
+            }
+            counter++
+
+            if (gameWin()) {
+                cells.forEach(cell => {
+                    cell.onclick = null
+                })
+                return gameFlow()
+            }
+
+            if (counter == 9) {
+                console.log("It's a tie")
+                cells.forEach(cell => {
+                    cell.onclick = null
+                })
+                return
+            }
+
+            if (currentPlayer == 1) {
+                currentPlayer = 2
+            } else {
+                currentPlayer = 1
+            }
         }
-        choice = parsedChoice
-        gameBoard.tiles[choice - 1] = 2
-        players.player2.push(choice - 1)
-        j = 0
-    }
-
-    if (gameWin()) {
-        hasWinner = true
-        break
-    }
-
-    i++
-}
-
-if (hasWinner) return
-console.log("It's a tie!")
+    })
 }
 
 function gameWin(){
     for (const winC of gameBoard.winningCombinations) {
         if (winC.every(item => players.player1.includes(item))) {
-            console.log(`Player 1 wins with winning combination: ${winC.join(", ")}`)
+            document.getElementById("result").innerHTML = `Previous Result : Player 1 wins with winning combination: ${winC.join(", ")}`
+            const score = document.getElementById("score1")
+            score.innerHTML = String(Number.parseInt(score.innerHTML, 10) + 1)
+            displayController.resetGame()
             return true
         }
         if (winC.every(item => players.player2.includes(item))) {
-            console.log(`Player 2 wins with winning combination: ${winC.join(", ")}`)
+            document.getElementById("result").innerHTML = `Previous Result : Player 2 wins with winning combination: ${winC.join(", ")}`
+            const score = document.getElementById("score2")
+            score.innerHTML = String(Number.parseInt(score.innerHTML, 10) + 1)
+            displayController.resetGame()
             return true
         }
     }
@@ -95,7 +101,34 @@ const displayController = (function () {
         }
     }
 
-    return { renderBoard }
+    function xoxo(index, symbol) {
+        const cell = document.querySelectorAll("#tictac .cell")[index]
+        const icon = document.createElement("img")
+        icon.src = `icons/alpha-${symbol}.svg`
+        cell.appendChild(icon)
+    }
+
+    function resetScore() {
+        document.getElementById("score1").innerHTML = "0"
+        document.getElementById("score2").innerHTML = "0"
+    }
+
+    function resetGame() {
+        document.querySelectorAll("#tictac .cell").forEach(cell => {
+            cell.innerHTML = ""
+        })
+        gameBoard.tiles.fill(0)
+        players.player1.length = 0
+        players.player2.length = 0
+    }
+
+    document.getElementById("score-button").addEventListener("click", resetScore)
+    document.getElementById("reset-button").addEventListener("click", () => {
+        resetGame()
+        gameFlow.gameFlow()
+    })
+
+    return { renderBoard, xoxo, resetScore, resetGame }
 })()
 
 displayController.renderBoard()

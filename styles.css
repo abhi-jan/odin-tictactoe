@@ -30,7 +30,14 @@ header{
     height: (250/3)px;
     width: (250/3)px;
     background-color: white;
+    display: grid;
+    place-items: center;
+}
 
+.cell img {
+    width: 80%;
+    height: 80%;
+    object-fit: contain;
 }
 
 #player1,
@@ -41,3 +48,6 @@ header{
     border: 3px solid black;
 }
 
+#result{
+    text-align: center;
+}
